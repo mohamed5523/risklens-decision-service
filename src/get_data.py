@@ -6,6 +6,7 @@ With a zip you already downloaded: python -m src.get_data --zip path/to/file.zip
 
 import argparse
 import hashlib
+import http.client
 import io
 import urllib.error
 import urllib.request
@@ -27,12 +28,12 @@ def read_excel_from_zip(zip_bytes: bytes, member: str, expected_sha256: str) -> 
 
 
 def download(url: str, attempts: int, timeout: int) -> bytes:
-    """Fetch the URL, trying again after a timeout or a dropped connection."""
+    """Fetch the URL, trying again after a timeout, a refused or a dropped connection."""
     for attempt in range(1, attempts + 1):
         try:
             with urllib.request.urlopen(url, timeout=timeout) as response:
                 return response.read()
-        except (TimeoutError, urllib.error.URLError) as err:
+        except (TimeoutError, ConnectionError, urllib.error.URLError, http.client.HTTPException) as err:
             if attempt == attempts:
                 raise
             print(f"Attempt {attempt} of {attempts} failed ({err}); trying again")
