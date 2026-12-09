@@ -1,0 +1,87 @@
+# All tunable values and paths. Paths are relative to the project root.
+
+[paths]
+raw_data = "data/raw/credit_default.csv"
+model = "models/risklens.joblib"
+metrics = "reports/metrics.json"
+prediction_log = "logs/predictions.jsonl"
+mlflow_db = "mlflow.db"
+mlflow_artifacts = "mlruns"
+
+[source]
+url = "https://archive.ics.uci.edu/static/public/350/default+of+credit+card+clients.zip"
+xls_name = "default of credit card clients.xls"
+xls_sha256 = "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
+
+[data]
+target = "default_next_month"
+
+[features]
+months = 3
+
+[ablation]
+months = 6
+
+[split]
+test_size = 0.2
+random_state = 42
+
+[cv]
+n_splits = 5
+random_state = 42
+
+[baseline]
+strategy = "prior"
+
+[models.logistic_regression]
+C = 1.0
+max_iter = 1000
+
+[models.random_forest]
+n_estimators = 300
+min_samples_leaf = 20
+max_features = "sqrt"
+random_state = 42
+n_jobs = -1
+
+[models.hist_gradient_boosting]
+learning_rate = 0.05
+max_iter = 300
+max_leaf_nodes = 31
+min_samples_leaf = 50
+l2_regularization = 1.0
+early_stopping = false
+random_state = 42
+
+[selection]
+std_margin = 1.0
+
+[costs]
+missed_default = 6
+unnecessary_call = 1
+grid_start = 0.05
+grid_stop = 0.95
+grid_step = 0.01
+sensitivity_ratios = [3, 6, 10]
+
+[bootstrap]
+n = 1000
+seed = 42
+
+[mlflow]
+experiment_name = "risklens"
+
+[app]
+api_url = "http://localhost:8000"
+timeout_seconds = 5
+
+# Request limits for the API and the demo: the training-split range of each input,
+# rounded outward to the next 10,000 (see notebooks/data_audit.ipynb)
+[limits]
+credit_limit = [10000, 1000000]
+bill_1 = [-170000, 970000]
+bill_2 = [-70000, 990000]
+bill_3 = [-70000, 860000]
+paid_1 = [0, 880000]
+paid_2 = [0, 1220000]
+paid_3 = [0, 900000]
