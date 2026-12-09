@@ -206,6 +206,47 @@
     "cost_saved_95ci": [
       827.0,
       1238.0
-    ]
+    ],
+    "by_latest_status": {
+      "paid_or_no_balance": {
+        "accounts": 1720,
+        "defaults": 287,
+        "threshold": 0.14,
+        "calls": 887,
+        "precision": 0.2446,
+        "recall": 0.7561,
+        "tp": 217,
+        "fp": 670,
+        "fn": 70,
+        "tn": 763,
+        "cost": 1090.0
+      },
+      "revolving": {
+        "accounts": 2956,
+        "defaults": 380,
+        "threshold": 0.14,
+        "calls": 1132,
+        "precision": 0.1935,
+        "recall": 0.5763,
+        "tp": 219,
+        "fp": 913,
+        "fn": 161,
+        "tn": 1663,
+        "cost": 1879.0
+      },
+      "late": {
+        "accounts": 1324,
+        "defaults": 660,
+        "threshold": 0.14,
+        "calls": 1307,
+        "precision": 0.5019,
+        "recall": 0.9939,
+        "tp": 656,
+        "fp": 651,
+        "fn": 4,
+        "tn": 13,
+        "cost": 675.0
+      }
+    }
   }
 }
