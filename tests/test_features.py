@@ -51,13 +51,13 @@ def test_status_codes_cover_the_data_values():
 
 
 def test_request_to_frame_maps_words_to_codes_in_training_order():
-    frame = request_to_frame(EXAMPLES["high_risk"], months=3)
+    frame = request_to_frame(EXAMPLES["two_months_late"], months=3)
     assert list(frame.columns) == input_columns(3)
     assert frame.loc[0, "status_1"] == 2 and frame.loc[0, "status_3"] == 0
 
 
 def test_add_features_adds_three_columns_without_changing_inputs():
-    frame = request_to_frame(EXAMPLES["high_risk"], months=3)
+    frame = request_to_frame(EXAMPLES["two_months_late"], months=3)
     out = add_features(frame)
     assert list(out.columns) == input_columns(3) + ["utilisation", "payment_ratio", "months_late"]
     assert out.loc[0, "payment_ratio"] == 0.0 and out.loc[0, "months_late"] == 2

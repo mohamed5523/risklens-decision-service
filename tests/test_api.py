@@ -6,7 +6,7 @@ from app.main import app
 from src.examples import EXAMPLES
 from src.predict import score
 
-VALID = EXAMPLES["high_risk"]
+VALID = EXAMPLES["two_months_late"]
 
 
 def without(field: str) -> dict:
