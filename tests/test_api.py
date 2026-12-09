@@ -1,4 +1,5 @@
 import json
+import time
 
 import pytest
 
@@ -74,3 +75,11 @@ def test_invalid_request_never_reaches_the_model_or_the_log(client, tmp_path, mo
     monkeypatch.setattr(app.state, "bundle", FailingBundle())
     assert client.post("/predict", json={**VALID, "bill_2": "x"}).status_code == 422
     assert not (tmp_path / "predictions.jsonl").exists()
+
+
+def test_one_prediction_takes_less_than_a_second(client):
+    client.post("/predict", json=VALID)
+    start = time.perf_counter()
+    response = client.post("/predict", json=VALID)
+    assert response.status_code == 200
+    assert time.perf_counter() - start < 1.0
