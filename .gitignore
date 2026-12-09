@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+mlflow.db
+mlruns/
+
+data/raw/*
+!data/raw/.gitkeep
+logs/
+
+# models are rebuilt by src/train.py; the public demo and the image need this one file
+models/*
+!models/risklens.joblib
+
+.env
+.streamlit/secrets.toml
+secrets.toml
