@@ -130,6 +130,7 @@ def main() -> None:
                   "at_0.5": report(y_test, model_proba, 0.5, fn_cost, fp_cost),
                   "at_threshold": report(y_test, model_proba, threshold, fn_cost, fp_cost)},
         "baseline": {**ranking_scores(y_test, base_proba),
+                     "at_0.5": report(y_test, base_proba, 0.5, fn_cost, fp_cost),
                      "at_threshold": report(y_test, base_proba, base_threshold, fn_cost, fp_cost)},
         **bootstrap_interval(y_test.to_numpy(), model_proba, base_proba, threshold, base_threshold,
                              fn_cost, fp_cost, cfg["bootstrap"]["n"], cfg["bootstrap"]["seed"]),
@@ -188,7 +189,7 @@ def main() -> None:
     paths["metrics"].write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     paths["model"].parent.mkdir(parents=True, exist_ok=True)
     joblib.dump({"pipeline": pipelines[chosen], "threshold": threshold, "model_name": chosen,
-                 "features": input_columns(months)}, paths["model"])
+                 "features": input_columns(months)}, paths["model"], compress=3)
     for path in (paths["metrics"], paths["model"]):
         print(f"Saved {path.relative_to(PROJECT_ROOT).as_posix()}")
 
