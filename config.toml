@@ -13,6 +13,8 @@ mlflow_artifacts = "mlruns"
 url = "https://archive.ics.uci.edu/static/public/350/default+of+credit+card+clients.zip"
 xls_name = "default of credit card clients.xls"
 xls_sha256 = "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
+timeout_seconds = 300
+attempts = 3
 
 [data]
 target = "default_next_month"
