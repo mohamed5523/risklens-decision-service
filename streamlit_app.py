@@ -101,7 +101,7 @@ if submitted:
         result = score(get_bundle(str(model_path(cfg))), account)
 
     left, right = st.columns(2)
-    left.metric("Probability of default next month", f"{result['probability']:.1%}")
+    left.metric("Probability of default next month", f"{result['probability']:.2%}")
     if result["decision"] == "call":
         right.error("Recommended action: **call** this customer")
     else:
