@@ -1,0 +1,211 @@
+{
+  "rows": {
+    "train": 24000,
+    "test": 6000
+  },
+  "default_rate": {
+    "train": 0.2212,
+    "test": 0.2212
+  },
+  "costs": {
+    "missed_default": 6,
+    "unnecessary_call": 1
+  },
+  "cv": {
+    "baseline": {
+      "pr_auc": {
+        "mean": 0.2212,
+        "std": 0.0001,
+        "folds": [
+          0.221,
+          0.2213,
+          0.2213,
+          0.2213,
+          0.2213
+        ]
+      },
+      "roc_auc": {
+        "mean": 0.5,
+        "std": 0.0,
+        "folds": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      }
+    },
+    "logistic_regression": {
+      "pr_auc": {
+        "mean": 0.5358,
+        "std": 0.0131,
+        "folds": [
+          0.5303,
+          0.5588,
+          0.5396,
+          0.5309,
+          0.5197
+        ]
+      },
+      "roc_auc": {
+        "mean": 0.7713,
+        "std": 0.0037,
+        "folds": [
+          0.7698,
+          0.7728,
+          0.7653,
+          0.7766,
+          0.7722
+        ]
+      }
+    },
+    "random_forest": {
+      "pr_auc": {
+        "mean": 0.5524,
+        "std": 0.01,
+        "folds": [
+          0.5578,
+          0.5667,
+          0.5376,
+          0.5543,
+          0.5456
+        ]
+      },
+      "roc_auc": {
+        "mean": 0.7798,
+        "std": 0.0054,
+        "folds": [
+          0.7803,
+          0.7826,
+          0.771,
+          0.7872,
+          0.7781
+        ]
+      }
+    },
+    "hist_gradient_boosting": {
+      "pr_auc": {
+        "mean": 0.547,
+        "std": 0.0096,
+        "folds": [
+          0.5507,
+          0.5624,
+          0.5345,
+          0.5472,
+          0.5401
+        ]
+      },
+      "roc_auc": {
+        "mean": 0.7719,
+        "std": 0.0063,
+        "folds": [
+          0.7732,
+          0.7779,
+          0.7605,
+          0.7774,
+          0.7706
+        ]
+      }
+    }
+  },
+  "chosen_model": "random_forest",
+  "selection_rule": "tree model only if mean PR-AUC > logistic mean + 1.0 x logistic std",
+  "ablation": {
+    "model": "random_forest",
+    "months": 6,
+    "pr_auc": {
+      "mean": 0.5579,
+      "std": 0.0103,
+      "folds": [
+        0.5649,
+        0.5735,
+        0.5443,
+        0.5508,
+        0.556
+      ]
+    },
+    "roc_auc": {
+      "mean": 0.7859,
+      "std": 0.0047,
+      "folds": [
+        0.7883,
+        0.7844,
+        0.7774,
+        0.7903,
+        0.7893
+      ]
+    }
+  },
+  "threshold": {
+    "value": 0.14,
+    "baseline": 0.22,
+    "by_cost_ratio": {
+      "3:1": 0.27,
+      "6:1": 0.14,
+      "10:1": 0.09
+    }
+  },
+  "test": {
+    "model": {
+      "pr_auc": 0.5396,
+      "roc_auc": 0.7746,
+      "at_0.5": {
+        "threshold": 0.5,
+        "calls": 717,
+        "precision": 0.6541,
+        "recall": 0.3534,
+        "tp": 469,
+        "fp": 248,
+        "fn": 858,
+        "tn": 4425,
+        "cost": 5396.0
+      },
+      "at_threshold": {
+        "threshold": 0.14,
+        "calls": 3326,
+        "precision": 0.3283,
+        "recall": 0.8229,
+        "tp": 1092,
+        "fp": 2234,
+        "fn": 235,
+        "tn": 2439,
+        "cost": 3644.0
+      }
+    },
+    "baseline": {
+      "pr_auc": 0.2212,
+      "roc_auc": 0.5,
+      "at_0.5": {
+        "threshold": 0.5,
+        "calls": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1327,
+        "tn": 4673,
+        "cost": 7962.0
+      },
+      "at_threshold": {
+        "threshold": 0.22,
+        "calls": 6000,
+        "precision": 0.2212,
+        "recall": 1.0,
+        "tp": 1327,
+        "fp": 4673,
+        "fn": 0,
+        "tn": 0,
+        "cost": 4673.0
+      }
+    },
+    "pr_auc_95ci": [
+      0.5103,
+      0.5694
+    ],
+    "cost_saved_95ci": [
+      827.0,
+      1238.0
+    ]
+  }
+}
