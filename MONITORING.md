@@ -21,7 +21,7 @@ How RiskLens would be watched after release, at a beginner level and without a f
 A sample, written by the API for the three README example accounts, is in [docs/prediction_log_sample.jsonl](docs/prediction_log_sample.jsonl):
 
 ```json
-LOG_SAMPLE_LINE
+{"timestamp": "2026-12-09T16:41:36+00:00", "features": {"credit_limit": 50000, "status_1": "late_2_months", "status_2": "late_2_months", "status_3": "revolving", "bill_1": 48000, "bill_2": 47000, "bill_3": 45000, "paid_1": 0, "paid_2": 1500, "paid_3": 1600}, "probability": 0.6063, "decision": "call"}
 ```
 
 `logs/` is not committed.
@@ -36,7 +36,14 @@ LOG_SAMPLE_LINE
 Status is DRIFT when PSI ≥ 0.2 or the KS p-value < 0.01, otherwise OK. Output of `python -m monitoring.drift_check`:
 
 ```text
-DRIFT_OUTPUT
+     feature   psi  ks_p_value status
+credit_limit 0.002      0.6909     OK
+      bill_1 0.072      0.0000  DRIFT
+      bill_2 0.001      0.1682     OK
+      bill_3 0.001      0.3674     OK
+      paid_1 0.002      0.0917     OK
+      paid_2 0.001      0.3847     OK
+      paid_3 0.004      0.0162     OK
 ```
 
 Only the shifted input is flagged. Its PSI stays under 0.2 because a 1.5× change moves most balances by less than one quantile bin, while the KS test catches the shift in the whole distribution; using both is why the rule has two parts. The shift is simulated, not observed in real traffic.
