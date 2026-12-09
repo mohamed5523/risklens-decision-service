@@ -85,3 +85,11 @@ bill_3 = [-70000, 860000]
 paid_1 = [0, 880000]
 paid_2 = [0, 1220000]
 paid_3 = [0, 900000]
+
+[monitoring]
+shifted_feature = "bill_1"
+shift_factor = 1.5
+seed = 7
+psi_bins = 10
+psi_limit = 0.2
+ks_p_limit = 0.01
