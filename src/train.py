@@ -10,6 +10,7 @@ import joblib
 import mlflow
 import mlflow.sklearn
 import numpy as np
+import pandas as pd
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
@@ -17,7 +18,7 @@ from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_va
 
 from src.config import PROJECT_ROOT, load_config, tracking_uri
 from src.data import load_data, validate
-from src.evaluate import bootstrap_interval, choose_threshold, ranking_scores, report
+from src.evaluate import bootstrap_interval, choose_threshold, decision_cost, ranking_scores, report
 from src.features import build_pipeline, input_columns
 
 CANDIDATES = {
@@ -110,6 +111,8 @@ def main() -> None:
     base_oof = cross_val_predict(pipelines["baseline"], X_train, y_train, cv=folds, method="predict_proba")[:, 1]
     base_threshold = choose_threshold(y_train, base_oof, fn_cost, fp_cost, grid)
     sensitivity = {f"{ratio}:1": choose_threshold(y_train, oof, ratio, fp_cost, grid) for ratio in costs["sensitivity_ratios"]}
+    curve = pd.DataFrame({"threshold": grid,
+                          "oof_cost": [decision_cost(y_train, oof >= t, fn_cost, fp_cost) for t in grid]})
     print(f"Threshold from out-of-fold training probabilities ({fn_cost}:{fp_cost} costs): {threshold:.2f}")
     print(f"  same rule with other cost ratios: {sensitivity}")
 
@@ -135,6 +138,13 @@ def main() -> None:
         **bootstrap_interval(y_test.to_numpy(), model_proba, base_proba, threshold, base_threshold,
                              fn_cost, fp_cost, cfg["bootstrap"]["n"], cfg["bootstrap"]["seed"]),
     }
+    latest = X_test["status_1"]
+    groups = {"paid_or_no_balance": latest <= -1, "revolving": latest == 0, "late": latest >= 1}
+    test["by_latest_status"] = {
+        name: {"accounts": int(mask.sum()), "defaults": int(y_test[mask].sum()),
+               **report(y_test[mask], model_proba[mask.to_numpy()], threshold, fn_cost, fp_cost)}
+        for name, mask in groups.items()
+    }
     m = test["model"]
     print(f"\nTest set, used once ({len(X_test):,} accounts)")
     print(f"  PR-AUC {m['pr_auc']:.4f} (baseline {test['baseline']['pr_auc']:.4f}), ROC-AUC {m['roc_auc']:.4f}")
@@ -142,6 +152,9 @@ def main() -> None:
                      (f"baseline {base_threshold:.2f}", test["baseline"]["at_threshold"])):
         print(f"  at {label:<14} precision {r['precision']:.4f} recall {r['recall']:.4f} "
               f"TP {r['tp']} FP {r['fp']} FN {r['fn']} TN {r['tn']} cost {r['cost']:,.0f}")
+    for name, r in test["by_latest_status"].items():
+        print(f"  latest month {name:<19} {r['accounts']:>5} accounts, {r['defaults']:>4} defaults, "
+              f"recall {r['recall']:.4f}, called {r['calls']}")
 
     warnings.filterwarnings("ignore", message="Hint: Inferred schema contains integer column")
     mlflow.set_tracking_uri(tracking_uri(cfg))
@@ -187,10 +200,11 @@ def main() -> None:
     paths = cfg["paths"]
     paths["metrics"].parent.mkdir(parents=True, exist_ok=True)
     paths["metrics"].write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+    curve.to_csv(paths["threshold_costs"], index=False)
     paths["model"].parent.mkdir(parents=True, exist_ok=True)
     joblib.dump({"pipeline": pipelines[chosen], "threshold": threshold, "model_name": chosen,
                  "features": input_columns(months)}, paths["model"], compress=3)
-    for path in (paths["metrics"], paths["model"]):
+    for path in (paths["metrics"], paths["threshold_costs"], paths["model"]):
         print(f"Saved {path.relative_to(PROJECT_ROOT).as_posix()}")
 
 

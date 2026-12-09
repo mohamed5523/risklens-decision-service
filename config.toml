@@ -4,6 +4,7 @@
 raw_data = "data/raw/credit_default.csv"
 model = "models/risklens.joblib"
 metrics = "reports/metrics.json"
+threshold_costs = "reports/threshold_costs.csv"
 prediction_log = "logs/predictions.jsonl"
 mlflow_db = "mlflow.db"
 mlflow_artifacts = "mlruns"
